@@ -1,0 +1,39 @@
+# bookmarks-api
+
+A small bookmarks REST API on plain `node:http` and TypeScript, with no runtime dependencies.
+Node.js 22.18 or newer runs the `.ts` files directly.
+
+We use this repository as a sandbox for real coding-agent tasks run through [Tokenomat](https://tokenomat.ai).
+Each task lands as its own pull request, so you can see exactly what the agent changed.
+The cost of each run is published in the Tokenomat blog.
+
+## Run
+
+```bash
+npm install        # only TypeScript and Node types, for the type check
+npm test           # node --test
+npm run typecheck  # tsc --noEmit
+npm start          # http://localhost:3000
+```
+
+## API
+
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/health` | Liveness check |
+| `GET` | `/bookmarks?page=1&limit=20&tag=docs` | List bookmarks, newest last; `limit` is 1–100 |
+| `POST` | `/bookmarks` | Create a bookmark: `{ "url": "https://…", "title": "…", "tags": ["docs"] }` |
+| `GET` | `/bookmarks/:id` | Get one bookmark |
+| `DELETE` | `/bookmarks/:id` | Delete a bookmark |
+
+Validation errors return `400` with `{ "error": "…", "field": "…" }`.
+
+- `url`: absolute `http` or `https` URL.
+- `title`: 1–200 characters after trimming.
+- `tags`: up to 10 tags; each is lowercased and must match `[a-z0-9-]{1,30}`. Duplicates are removed.
+
+Data lives in memory and is lost on restart.
+
+## License
+
+MIT
