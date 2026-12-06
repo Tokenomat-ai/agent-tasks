@@ -4,8 +4,8 @@ A small bookmarks REST API on plain `node:http` and TypeScript, with no runtime 
 Node.js 22.18 or newer runs the `.ts` files directly.
 
 We use this repository as a sandbox for real coding-agent tasks run through [Tokenomat](https://tokenomat.ai).
-Each task lands as its own pull request, so you can see exactly what the agent changed.
-The cost of each run is published in the Tokenomat blog.
+Each task is done on its own branch and merged into `main`, so you can see exactly what the agent changed.
+The tasks, prompts and the cost of each run are in [RUNS.md](RUNS.md).
 
 ## Run
 
