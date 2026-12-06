@@ -67,6 +67,40 @@ export function parseNewBookmark(body: unknown): NewBookmark {
   };
 }
 
+export type BookmarkPatch = Partial<NewBookmark>;
+
+const PATCH_FIELDS = ["url", "title", "tags"] as const;
+type PatchField = (typeof PATCH_FIELDS)[number];
+
+export function parseBookmarkPatch(body: unknown): BookmarkPatch {
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    throw new ValidationError("body", "body must be a JSON object");
+  }
+  const input = body as Record<string, unknown>;
+  const keys = Object.keys(input);
+  if (keys.length === 0) {
+    throw new ValidationError("body", "body must contain url, title or tags");
+  }
+  const patch: BookmarkPatch = {};
+  for (const key of keys) {
+    if (!(PATCH_FIELDS as readonly string[]).includes(key)) {
+      throw new ValidationError(key, `unknown field: ${key}`);
+    }
+    switch (key as PatchField) {
+      case "url":
+        patch.url = parseUrl(input.url);
+        break;
+      case "title":
+        patch.title = parseTitle(input.title);
+        break;
+      case "tags":
+        patch.tags = parseTags(input.tags);
+        break;
+    }
+  }
+  return patch;
+}
+
 export function parsePositiveInt(value: string | null, field: string, fallback: number, max: number): number {
   if (value === null) return fallback;
   const n = Number(value);
