@@ -1,7 +1,13 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { BookmarkStore } from "./store.ts";
 import { paginate } from "./paginate.ts";
-import { ValidationError, parseNewBookmark, parsePositiveInt, parseTags } from "./validate.ts";
+import {
+  ValidationError,
+  parseBookmarkPatch,
+  parseNewBookmark,
+  parsePositiveInt,
+  parseTags,
+} from "./validate.ts";
 
 const MAX_BODY_BYTES = 64 * 1024;
 
@@ -76,6 +82,12 @@ export function createApp(store = new BookmarkStore()) {
       const id = parseId(parts[1]);
       if (req.method === "GET") {
         const bookmark = store.get(id);
+        if (!bookmark) throw new HttpError(404, "bookmark not found");
+        return send(res, 200, bookmark);
+      }
+      if (req.method === "PATCH") {
+        const patch = parseBookmarkPatch(await readJson(req));
+        const bookmark = store.update(id, patch);
         if (!bookmark) throw new HttpError(404, "bookmark not found");
         return send(res, 200, bookmark);
       }
